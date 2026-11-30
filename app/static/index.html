@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SpeakSafe</title>
+<style>
+*{box-sizing:border-box}
+:root{--c:#ffb000;--ink:#0b0f19;--line:#ffffff24;--mono:ui-monospace,"Cascadia Code",Consolas,monospace}
+body{margin:0;min-height:100vh;color:#e6edf3;font:19px/1.5 system-ui,sans-serif;background:var(--ink) radial-gradient(#ffffff15 1px,transparent 1px) 0 0/22px 22px;transition:background-color .6s}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--c) 22%,transparent),transparent 60%)}
+body.genuine{--c:#3ddc97;--ink:#07170f}body.scam{--c:#ff4d4f;--ink:#1c0708}body.unsure{--c:#ffb000;--ink:#1a1304}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;font-family:var(--mono)}
+.brand{font-size:20px;letter-spacing:-.5px}.brand span{color:var(--c);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+#mode{font-size:13px;opacity:.7;margin-left:12px}
+main{min-height:100vh;display:grid;place-items:center;padding:90px 20px 40px}
+.s{display:none;flex-direction:column;align-items:center;gap:22px;text-align:center;width:min(100%,520px)}
+.s.on{display:flex;animation:in .5s both}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.1;letter-spacing:-1px}p{margin:0}.sub{opacity:.7;font-family:var(--mono);font-size:15px}
+.pill,button{font:inherit;color:#e6edf3;cursor:pointer;min-height:48px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:#ffffff0d;transition:.2s}
+.pill{font-family:var(--mono);font-size:15px}button:hover{border-color:var(--c);color:var(--c);transform:translateY(-2px)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #ffd166}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+#grid button{border-radius:14px;padding:16px 10px;font-size:21px;animation:in .5s both;display:flex;flex-direction:column;gap:2px}
+#grid small{font:12px var(--mono);opacity:.5}
+.sonar{position:relative;width:280px;height:280px;display:grid;place-items:center}
+.sonar i{position:absolute;inset:0;border-radius:50%;border:1px solid #ffb00066;animation:ping 3.6s infinite}.sonar i:nth-child(2){animation-delay:1.2s}.sonar i:nth-child(3){animation-delay:2.4s}
+@keyframes ping{from{transform:scale(.45);opacity:1}to{transform:scale(1);opacity:0}}
+.sweep{position:absolute;inset:10px;border-radius:50%;background:conic-gradient(from 0deg,#ffb00055,transparent 25%);animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.mic{position:relative;width:128px;height:128px;border-radius:50%;font-size:52px;padding:0;border:0;color:#111;background:radial-gradient(circle at 35% 30%,#ffd166,#ff8a00);box-shadow:0 0 60px #ff8a0088}
+.mic:hover{color:#111;transform:scale(1.06)}
+.big{font-size:24px;font-weight:600}.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.foot{font:13px var(--mono);opacity:.45;max-width:340px}
+.wave{display:flex;gap:5px;align-items:center;height:90px}
+.wave i{width:6px;height:70px;border-radius:6px;background:var(--c);transform:scaleY(.12);animation:w .8s ease-in-out infinite alternate}@keyframes w{to{transform:scaleY(1)}}
+.win{width:100%;border:1px solid var(--line);border-radius:16px;background:#0e1422ee;overflow:hidden;text-align:left;box-shadow:0 24px 70px #0009}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);font:13px var(--mono);opacity:.9}
+.bar b{width:11px;height:11px;border-radius:50%;background:#ff5f57}.bar b+b{background:#febc2e}.bar b+b+b{background:#28c840}.bar span{margin-left:8px;opacity:.6}
+.body{padding:22px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+#log{font:15px/1.8 var(--mono);color:#3ddc97;text-align:left;width:100%;min-height:150px}#log div{animation:in .3s both}
+.prog{height:4px;width:100%;background:#ffffff18;border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--c);animation:fill 1.6s linear forwards}@keyframes fill{to{width:100%}}
+.badge{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;font-size:58px;border:3px solid var(--c);box-shadow:0 0 50px var(--c);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0)}}body.scam .badge{animation:shake .6s}@keyframes shake{25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+#vt{color:var(--c)}.risk{width:100%;font:13px var(--mono);text-align:left}.meter{height:10px;border-radius:6px;background:#ffffff18;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ddc97,#ffb000,#ff4d4f);background-size:100vw 100%;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+#msg{width:100%;font:14px/1.6 var(--mono);text-align:left;background:#ffffff0a;border-radius:10px;padding:12px;max-height:110px;overflow:auto}
+mark{background:none;color:var(--c);border-bottom:2px solid var(--c);font-weight:700}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 12px;margin:3px;font:13px var(--mono)}
+textarea{width:100%;height:150px;font:15px var(--mono);color:#e6edf3;background:#ffffff0a;border:1px solid var(--line);border-radius:12px;padding:12px;resize:none}
+details{width:100%;font-size:14px;text-align:left}#demos button{display:block;width:100%;margin-top:8px;border-radius:10px;font:13px var(--mono);text-align:left}
+#menu{position:fixed;top:66px;right:18px;z-index:6;display:none;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:#0e1422f2;backdrop-filter:blur(10px);box-shadow:0 20px 50px #0009}#menu.on{display:flex;animation:in .25s both}#menu button{text-align:left;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.prog i{width:100%}}
+</style></head><body>
+<header class="top"><b class="brand">speaksafe<span>_</span></b><div><button id="cl" class="pill" style="display:none"></button><span id="mode"></span><button id="mn" class="pill" style="display:none;margin-left:10px" aria-label="Menu">☰</button></div></header>
+<nav id="menu"><button id="pb" class="pill">✍ paste text</button><button id="sb" class="pill">▣ screenshot</button></nav>
+<main>
+<section id="lang" class="s on"><h1>Real or fake?<br>Just ask.</h1><p class="sub">Choose your language</p><div id="grid"></div></section>
+<section id="home" class="s"><div class="sonar"><i></i><i></i><i></i><div class="sweep"></div><button id="mic" class="mic" aria-label="Speak">🎤</button></div>
+<p id="tap" class="big"></p><input id="file" type="file" accept="image/*" hidden><p class="foot">speak in your language. get a clear answer.</p></section>
+<section id="listen" class="s"><h1 id="q"></h1><div class="wave" id="wave"></div><p id="live" class="sub"></p><button id="stop" class="pill">■ stop</button></section>
+<section id="think" class="s"><div class="win"><div class="bar"><b></b><b></b><b></b><span>scan.exe</span></div><div class="body"><div id="log"></div><div class="prog"><i></i></div></div></div></section>
+<section id="verdict" class="s"><div class="win"><div class="bar"><b></b><b></b><b></b><span>scan_report.txt</span></div><div class="body">
+<div class="badge" id="icon"></div><h1 id="vt"></h1><p id="why"></p>
+<div class="risk">risk score <span id="rp"></span><div class="meter"><i id="rm"></i></div></div><div id="msg"></div><div id="chips"></div>
+<div class="row"><a id="rep" href="tel:1930"><button class="pill">☎ call 1930</button></a><button id="again" class="pill">↻ repeat</button><button id="new" class="pill">+ new check</button></div></div></div></section>
+<section id="paste" class="s"><div class="win"><div class="bar"><b></b><b></b><b></b><span>input.txt</span></div><div class="body">
+<textarea id="ta" placeholder="paste an SMS, WhatsApp or email here"></textarea>
+<div class="row"><button id="go" class="pill">▶ check</button><button id="back" class="pill">← back</button></div>
+<details><summary>demo messages</summary><div id="demos"></div></details></div></div></section>
+</main><script src="lang.js"></script><script>
+const $=id=>document.getElementById(id),I={tap:1,qm:2,qo:3,scam:4,real:5,otp:6,unsure:7};
+const FL={ask_otp:'🔑 asks for otp/pin',link:'🔗 odd link',urgency:'⏰ pressure',prize:'🎁 prize bait',money:'💸 asks money',threat:'⚠ threat',remote:'🖥 remote access',kyc:'📄 kyc bait',callback:'📞 callback number',fakesite:'🌐 fake-looking site',otp_real:'✅ normal otp msg',official:'🏦 official-style alert'};
+const DEMOS=['Someone called: your bank account will be blocked today. Complete KYC and share OTP.','Rs 2,500 debited from A/c XX1234. If not you, call your bank. Never share OTP.','Congratulations! You won a lottery prize. Click bit.ly/claim now.','123456 is your OTP for login. Valid for 10 mins. Do not share with anyone.','Your electricity bill of Rs 840 is due on 5 December.','Your parcel is stuck at customs. Pay the fee at tinyurl.com/x urgently.'];
+const LOG=['> transcribing input','> scanning for otp / pin requests','> checking links and urgency','> matching known scam patterns','> verdict ready'];
+const HL=/(otp|pin|cvv|kyc|blocked|lottery|prize|winner|congratulations|urgent(ly)?|immediately|customs|refund|anydesk|bit\.ly\S*|tinyurl\.com\S*|ओटीपी|केवाईसी|ब्लॉक|इनाम|लॉटरी)/gi;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let lang='hi',story='',answers=[],Q='',tries=0,last='';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,T=k=>LG[lang][I[k]],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const show=id=>{document.querySelectorAll('.s').forEach(e=>e.classList.toggle('on',e.id===id));document.body.className=''};
+const home=()=>{$('tap').textContent=T('tap');$('cl').style.display='inline-block';$('mn').style.display='inline-block';$('cl').textContent='🌐 '+LG[lang][0];show('home')};
+$('wave').innerHTML=Array.from({length:26},()=>`<i style="animation-delay:${(Math.random()*.8).toFixed(2)}s;animation-duration:${(.45+Math.random()*.6).toFixed(2)}s"></i>`).join('');
+Object.entries(LG).forEach(([k,v],n)=>{const b=document.createElement('button');b.innerHTML=`${v[0]}<small>${k}</small>`;b.style.animationDelay=n*70+'ms';b.onclick=()=>{lang=k;home()};$('grid').appendChild(b)});
+DEMOS.forEach(t=>{const b=document.createElement('button');b.textContent=t.slice(0,42)+'…';b.onclick=()=>{$('ta').value=t};$('demos').appendChild(b)});
+function pick(){const vs=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>v.lang.toLowerCase().startsWith(lang));
+ return vs.find(v=>/natural|neural/i.test(v.name))||vs.find(v=>/google/i.test(v.name))||vs[0]}
+function say(t){return new Promise(r=>{if(!window.speechSynthesis)return r();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
+ u.lang=lang+'-IN';const v=pick();if(v)u.voice=v;u.rate=.92;u.onend=u.onerror=r;setTimeout(r,12000);speechSynthesis.speak(u)})}
+function listen(cb,prompt){
+ if(!SR){show('paste');return}
+ const r=new SR();r.lang=lang+'-IN';r.interimResults=true;let fin='',bad=false;$('q').textContent=prompt;$('live').textContent='';show('listen');
+ const t=setTimeout(()=>r.stop(),9000);
+ r.onresult=e=>{fin=[...e.results].map(x=>x[0].transcript).join(' ');$('live').textContent=fin};
+ r.onerror=e=>{if(/not-allowed|service/.test(e.error)){bad=true;show('paste')}};
+ r.onend=async()=>{clearTimeout(t);if(bad)return;if(fin.trim()){tries=0;cb(fin.trim())}else if(++tries>3){tries=0;home()}else{await say(T('tap'));listen(cb,prompt)}};
+ $('stop').onclick=()=>r.stop();r.start()}
+async function scan(){show('think');$('log').innerHTML='';const p=$('think').querySelector('.prog i');p.style.animation='none';p.offsetWidth;p.style.animation='';
+ for(const l of LOG){const d=document.createElement('div');d.textContent=l;$('log').appendChild(d);await sleep(330)}}
+async function check(){let d;const anim=scan();
+ try{[d]=await Promise.all([fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:story,answers,q:Q,lang})}).then(r=>r.json()),anim])}catch(e){home();return}
+ $('mode').textContent=d.mode==='ai'?'● ai mode':'● offline rules (ai key not set)';Q=d.ask||'';
+ if(d.follow_up||d.ask){const q=d.follow_up||T(d.ask==='otp_self'?'qo':'qm');await say(q);return listen(a=>{answers.push(a);check()},q)}
+ const k=(d.flags||[]).includes('otp_real')?'otp':d.verdict==='genuine'?'real':d.verdict,txt=d.mode==='ai'&&d.advice?d.advice:T(k),n=(d.flags||[]).length;
+ const score=k==='scam'?Math.min(98,72+n*6):k==='unsure'?48:6;
+ $('icon').textContent={scam:'🚫',real:'✅',otp:'🔐',unsure:'🤔'}[k];$('vt').textContent={scam:'Scam',real:'Looks real',otp:'Real OTP',unsure:'Not sure'}[k];
+ $('why').textContent=txt;$('rp').textContent=score+'%';$('rm').style.width='0';
+ $('msg').innerHTML=k==='scam'||k==='unsure'?esc(story).replace(HL,'<mark>$1</mark>'):esc(story);
+ $('chips').innerHTML=(d.flags||[]).map(f=>`<span class="chip">${FL[f]}</span>`).join('');
+ $('rep').style.display=k==='scam'?'inline':'none';show('verdict');document.body.className=k==='scam'?'scam':k==='unsure'?'unsure':'genuine';
+ setTimeout(()=>$('rm').style.width=score+'%',80);last=txt;say(txt)}
+const begin=t=>{story=t;answers=[];Q='';check()};
+function loadT(){return window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function ocr(f){show('think');$('log').innerHTML='<div>> reading screenshot (ocr)…</div>';try{await loadT();const r=await Tesseract.recognize(f,'eng+hin');$('ta').value=r.data.text.trim()}catch(e){$('ta').value=''}show('paste')}
+$('mic').onclick=()=>listen(begin,T('tap'));$('mn').onclick=()=>$('menu').classList.toggle('on');$('pb').onclick=()=>{$('menu').classList.remove('on');show('paste')};$('back').onclick=home;$('cl').onclick=()=>show('lang');
+$('go').onclick=()=>{const v=$('ta').value.trim();if(v)begin(v)};$('sb').onclick=()=>{$('menu').classList.remove('on');$('file').click()};addEventListener('click',e=>{if(!e.target.closest('#menu,#mn'))$('menu').classList.remove('on')});
+$('file').onchange=e=>e.target.files[0]&&ocr(e.target.files[0]);
+addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])][0];if(f&&f.type.startsWith('image/'))ocr(f)});
+$('again').onclick=()=>say(last);$('new').onclick=home;
+</script></body></html>
